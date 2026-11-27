@@ -1,0 +1,11 @@
+schema-version 1
+
+description "Media codecs from RPM Fusion"
+
+targets "fedora"
+
+provides "rpm-fusion"
+
+requires "build-environment" "package-manager/dnf5"
+
+packages "ffmpeg" "ffmpeg-libs"

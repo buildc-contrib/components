@@ -1,0 +1,16 @@
+schema-version 1
+name "Community components"
+base-url "https://github.com/buildc-contrib/components"
+
+libraries {
+    remote {
+        buildc {
+            source "https://github.com/buildc-org/library"
+            version "refactor/library-role-first"
+        }
+    }
+}
+
+library {
+    components
+}

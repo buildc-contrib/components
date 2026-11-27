@@ -1,0 +1,9 @@
+schema-version 1
+
+description "Free media codecs from Fedora"
+
+targets "fedora"
+
+requires "build-environment"
+
+packages "ffmpeg-free"

@@ -1,0 +1,7 @@
+schema-version 1
+
+description "Borg backup"
+
+targets "fedora" "debian" "ubuntu"
+
+packages "borgbackup"

@@ -1,0 +1,10 @@
+schema-version 1
+
+description "Network services and VPN tools"
+
+targets "fedora" "debian" "ubuntu"
+
+packages "cifs-utils" "iw" "wireguard-tools"
+
+on "fedora" { packages "avahi-gobject" "avahi-tools" }
+on "debian" "ubuntu" { packages "gir1.2-avahi-0.6" "avahi-utils" }

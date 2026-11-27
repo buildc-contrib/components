@@ -1,0 +1,7 @@
+schema-version 1
+
+description "Extra CLI tools"
+
+targets "fedora" "debian" "ubuntu"
+
+packages "btop"

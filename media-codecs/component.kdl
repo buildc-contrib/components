@@ -1,0 +1,29 @@
+schema-version 1
+
+description "Media codecs from a selected source"
+
+targets "fedora"
+
+option "repo" type="string" {
+    description "The source that provides the codecs"
+    default "fedora-free"
+}
+
+component "/media-codecs/{repo}"
+
+permissions {
+    scripts {
+        network #true
+    }
+}
+
+requires "build-environment" "package-manager/dnf5"
+
+on "fedora" {
+    packages {
+        "libva-utils"
+        "pipewire-config-raop"
+        "pipewire-gstreamer"
+        "pipewire-utils"
+    }
+}
