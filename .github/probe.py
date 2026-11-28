@@ -26,7 +26,7 @@ consumer as a component update.
 import re
 import sys
 
-from closure import COMPONENTS, declared, is_base, listed, manifests, read, reference, targets
+from closure import components_root, declared, is_base, listed, manifests, read, reference, targets
 
 WITNESS = re.compile(r'^\s*(?:provides\s+)?"([^"]+)"[^\n]*?\bwitness="([^"]+)"', re.M)
 KEY = re.compile(r'^\s*key\s+"([^"]+)"\s*\{[^}]*?^\s*public\s+"([^"]+)"', re.M | re.S)
@@ -61,7 +61,7 @@ def family(text):
 def library():
     """Return the base manifests and the other components, by path."""
     bases, components = {}, {}
-    for name, manifest, text in manifests(COMPONENTS):
+    for name, manifest, text in manifests(components_root()):
         if is_base(text):
             bases[name] = (text, read(manifest, name, ""))
         else:
@@ -187,7 +187,7 @@ def main(argv):
     bases, components = library()
     base = argv[2]
     if base not in bases:
-        sys.exit(f"probe.py: no base component at {COMPONENTS / base}")
+        sys.exit(f"probe.py: no base component at {components_root() / base}")
     present = []
     measured = {}
     args = argv[3:]
@@ -200,7 +200,7 @@ def main(argv):
                 measured[package] = version
         else:
             present.append(arg)
-    manifest = COMPONENTS / base / "component.kdl"
+    manifest = components_root() / base / "component.kdl"
     text, said = correct(manifest, bases[base][0], witnesses(base, bases, components),
                          set(present), measured)
     if said:

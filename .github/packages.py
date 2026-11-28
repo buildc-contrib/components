@@ -27,12 +27,10 @@ that family.
 import re
 import shlex
 import sys
-from pathlib import Path
 
-from closure import nodes
+from closure import components_root, nodes
 from pins import pins
 
-COMPONENTS = Path("components")
 QUOTED = re.compile(r'"([^"]*)"')
 
 
@@ -100,9 +98,10 @@ def main(argv):
     if len(argv) not in (2, 3) or (len(argv) == 3 and argv[2] not in ("--repos", "--helpers")):
         sys.exit(__doc__)
     family, mode = argv[1], argv[2] if len(argv) == 3 else None
+    components = components_root()
     if mode == "--repos":
         print("set -euo pipefail")
-    for manifest in sorted(COMPONENTS.rglob("component.kdl")):
+    for manifest in sorted(components.rglob("component.kdl")):
         if any(part.startswith(".") for part in manifest.parts[:-1]):
             continue
         text = manifest.read_text()
@@ -119,7 +118,7 @@ def main(argv):
             continue
         names = lists(text, family)
         if names:
-            print(manifest.parent.relative_to(COMPONENTS).as_posix(), *names)
+            print(manifest.parent.relative_to(components).as_posix(), *names)
 
 
 if __name__ == "__main__":

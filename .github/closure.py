@@ -4,9 +4,13 @@
 An image that holds only a diff can fail on an unmet requirement, so the
 closure adds a provider for each requirement. Run from the library root.
 
-    closure.py <family> <base> <name>...
-    closure.py --split <family> <base> <name>...
+    closure.py [--library <path>] <family> <base> <name>...
+    closure.py [--library <path>] --split <family> <base> <name>...
     closure.py --features
+
+`--library` reads a second component tree, such as the core library, so a
+requirement that the local tree does not provide is resolved. The features
+list names only the local tree.
 
 `--split` prints `<image> <component>` lines for the collection leg. Image 0
 holds the named components with one provider of each capability. Each later
@@ -37,7 +41,6 @@ import re
 import sys
 from pathlib import Path
 
-COMPONENTS = Path("components")
 LISTS = ("provides", "requires")
 # A property and its value form one token. The value never joins a node's string arguments.
 TOKEN = re.compile(
@@ -45,6 +48,17 @@ TOKEN = re.compile(
 )
 BASE = re.compile(r'^base\s+"([^"]+)"', re.M)
 VERSION = re.compile(r'^option\s+"version"[^{]*\{[^}]*?^\s*default\s+"([^"]*)"', re.M | re.S)
+
+
+def components_root(root=Path(".")):
+    """Return the components folder that `root/repo.kdl` names."""
+    repo = root / "repo.kdl"
+    if not repo.is_file():
+        return root
+    for parents, name, args in nodes(repo.read_text()):
+        if name == "components" and any(parent == "library" for parent, _ in parents):
+            return root / (args[0] if args else "")
+    return root / "components"
 
 
 def nodes(text):
@@ -211,6 +225,17 @@ def manifests(components):
         yield manifest.parent.relative_to(components).as_posix(), manifest, manifest.read_text()
 
 
+def trees_of(value):
+    """Return a list of component trees from one path or a list of paths."""
+    return [value] if isinstance(value, (str, Path)) else list(value)
+
+
+def manifests_in(values):
+    """Yield each component of each component tree."""
+    for tree in trees_of(values):
+        yield from manifests(tree)
+
+
 def reference(text):
     """Return the image that a base component builds from at the default of
     its `version` option."""
@@ -223,7 +248,7 @@ def base_needs(components, image):
     one base component built from `image`."""
     wanted = image.split("@", 1)[0]
     matches = []
-    for name, manifest, text in manifests(components):
+    for name, manifest, text in manifests_in(components):
         if not is_base(text) or reference(text) != wanted:
             continue
         # A base lists the components every image on it needs. The base's paths
@@ -311,7 +336,7 @@ def split(components, family, names):
 def option_dirs(components):
     """Return the directory part of every optioned component path."""
     out = set()
-    for _, _, text in manifests(components):
+    for _, _, text in manifests_in(components):
         for node in kdl(text):
             if node["name"] != "component" or not node["args"] or "{" not in node["args"][0]:
                 continue
@@ -371,8 +396,18 @@ def features(components):
 
 
 def main(argv):
+    argv = list(argv)
+    libraries = []
+    while "--library" in argv:
+        at = argv.index("--library")
+        if at + 1 >= len(argv):
+            sys.exit(__doc__)
+        libraries.append(Path(argv[at + 1]))
+        del argv[at : at + 2]
+    local = components_root()
+    roots = [local] + [components_root(path) for path in libraries]
     if argv[1:2] == ["--features"]:
-        for name in features(COMPONENTS):
+        for name in features(local):
             print(name)
         return
     splitting = argv[1:2] == ["--split"]
@@ -383,15 +418,15 @@ def main(argv):
 
     components = {}
     declared_provides = {}
-    for name, manifest, text in manifests(COMPONENTS):
-        if is_base(text):
+    for name, manifest, text in manifests_in(roots):
+        if is_base(text) or name in components:
             continue
         components[name] = read(manifest, name, family)
         declared_provides[name] = set(components[name][1])
         # The component name is one of its capabilities. A requirement can name the component.
         components[name][1].add(name)
 
-    needs = base_needs(COMPONENTS, base)
+    needs = base_needs(roots, base)
     base_provides = set(needs[0])
 
     def covered(name):
@@ -406,11 +441,10 @@ def main(argv):
             print(name)
         return
     first, *rest = split(components, family, wanted)
-    texts = {
-        name: manifest.read_text()
-        for name, manifest, _ in manifests(COMPONENTS)
-        if name in components
-    }
+    texts = {}
+    for name, manifest, _ in manifests_in(roots):
+        if name in components:
+            texts.setdefault(name, manifest.read_text())
     pair_collectors([first] + rest, texts)
     for name in close(components, family, needs, first):
         print(f"0 {name}")
@@ -420,18 +454,22 @@ def main(argv):
 
 
 def close(components, family, needs, wanted):
-    _, base_requires, base_paths = needs
+    base_provides, base_requires, base_paths = needs
     provider = {}
     for name in sorted(components):
         provides = components[name][1]
         if not targets(components[name], family):
             continue
         for capability in sorted(provides):
+            if capability in base_provides:
+                continue
             provider.setdefault(capability, name)
 
     for name in wanted:
         if name in components and targets(components[name], family):
             for capability in components[name][1]:
+                if capability in base_provides:
+                    continue
                 provider[capability] = name
 
     order, seen, brought = [], set(), set()
@@ -441,6 +479,8 @@ def close(components, family, needs, wanted):
             return
         brought.add(path)
         for capability in components[path][1]:
+            if capability in base_provides:
+                continue
             provider[capability] = path
         visit(path)
 

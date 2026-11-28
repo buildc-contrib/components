@@ -2,7 +2,33 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from closure import base_needs, close, features, pair_collectors, read
+from closure import base_needs, close, components_root, features, pair_collectors, read
+
+
+class ComponentsRoot(unittest.TestCase):
+    def test_a_bare_components_node_names_the_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "repo.kdl").write_text("schema-version 1\nlibrary { components }\n")
+            self.assertEqual(components_root(root), root)
+
+    def test_an_explicit_components_node_names_its_folder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "repo.kdl").write_text(
+                'schema-version 1\nlibrary { components "src" }\n'
+            )
+            self.assertEqual(components_root(root), root / "src")
+
+    def test_a_repo_without_a_library_node_keeps_the_components_folder(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "repo.kdl").write_text("schema-version 1\n")
+            self.assertEqual(components_root(root), root / "components")
+
+    def test_a_folder_of_components_is_its_own_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertEqual(components_root(Path(temp)), Path(temp))
 
 
 class BaseNeeds(unittest.TestCase):
@@ -37,6 +63,22 @@ class BaseNeeds(unittest.TestCase):
             base_needs(self.components, "example.invalid/seeded:1"),
             ([], ["bootc-base", "network"], []),
         )
+
+    def test_a_second_tree_can_hold_the_base(self):
+        with tempfile.TemporaryDirectory() as temp:
+            other = Path(temp) / "components"
+            directory = other / "base-image" / "plain"
+            directory.mkdir(parents=True)
+            (directory / "component.kdl").write_text(
+                'schema-version 1\n\nbase "example.invalid/plain:{version}" {\n'
+                '    family "fedora"\n}\n'
+                'option "version" type="string" {\n    default "1"\n}\n'
+            )
+
+            self.assertEqual(
+                base_needs([self.components, other], "example.invalid/plain:1"),
+                ([], [], []),
+            )
 
     def test_a_block_lists_requirements_beside_its_line_form(self):
         self.write(
@@ -95,6 +137,14 @@ class Close(unittest.TestCase):
         printed = close(self.COMPONENTS, "fedora", needs, ["editor", "build-environment/dnf"])
 
         self.assertEqual(printed, ["editor"])
+
+    def test_a_capability_the_base_provides_needs_no_component(self):
+        components = dict(self.COMPONENTS)
+        components["desktop/gnome"] = (set(), {"graphical-session"}, set(), set())
+        components["browser"] = (set(), {"browser"}, {"graphical-session"}, set())
+        needs = ({"graphical-session"}, [], [])
+
+        self.assertEqual(close(components, "fedora", needs, ["browser"]), ["browser"])
 
     def test_what_a_component_the_base_lists_requires_is_printed(self):
         needs = ([], [], ["bootc-base/apt"])

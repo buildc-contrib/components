@@ -35,6 +35,9 @@ class Probe(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.cwd = os.getcwd()
         os.chdir(self.temp.name)
+        Path("repo.kdl").write_text(
+            'schema-version 1\nlibrary { components "components" }\n'
+        )
 
     def tearDown(self):
         os.chdir(self.cwd)

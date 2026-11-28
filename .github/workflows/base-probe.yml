@@ -108,7 +108,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "${branch}"
-          git add components/base-image
+          git add base-image
           git commit -s -m "fix(base-image): record what the base images ship" -m "${SAID}"
           git push --force origin "${branch}"
           body="$(mktemp)"
