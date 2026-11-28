@@ -160,18 +160,24 @@ jobs:
         env:
           FAMILY: ${{ matrix.family }}
           BASE: ${{ matrix.base }}
+          CORE_VERSION: main
         run: |
           set -euo pipefail
+          core="${RUNNER_TEMP}/core"
+          git clone --quiet --depth 1 --branch "$CORE_VERSION" \
+            https://github.com/buildc-org/library "$core"
+          (cd "$core" && python3 .github/packages.py "$FAMILY" --helpers) > "$core/helpers.txt"
           python3 .github/packages.py "$FAMILY" > lists.txt
           python3 .github/packages.py "$FAMILY" --repos > repos.sh
           python3 .github/packages.py "$FAMILY" --helpers > helpers.txt
           echo "::notice::$(wc -l < lists.txt) components declare packages for ${FAMILY}, $(grep -c 'source ' repos.sh || true) of them out of an archive of their own"
-          sudo podman run --rm -i -v "${PWD}:/src:ro" "$BASE" \
+          sudo podman run --rm -i -v "${PWD}:/src:ro" -v "${core}:/core:ro" "$BASE" \
             bash -euc '
               export DEBIAN_FRONTEND=noninteractive
               apt-get update -qq
               mkdir -p /ctx/lib
-              while read -r helper; do cp "/src/$helper" /ctx/lib/; done < /src/helpers.txt
+              while read -r helper; do if [ -n "$helper" ]; then cp "/src/$helper" /ctx/lib/; fi; done < /src/helpers.txt
+              while read -r helper; do if [ -n "$helper" ]; then cp "/core/$helper" /ctx/lib/; fi; done < /core/helpers.txt
               cd /src
               bash /src/repos.sh
               apt-get update -qq
