@@ -6,7 +6,7 @@ libraries {
     remote {
         buildc {
             source "https://github.com/buildc-org/library"
-            version "refactor/library-role-first"
+            version "main"
         }
     }
 }

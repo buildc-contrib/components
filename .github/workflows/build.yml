@@ -260,7 +260,7 @@ jobs:
         env:
           FROM: ${{ github.event.pull_request.base.sha }}
           BASE: ${{ matrix.base }}
-          CORE_VERSION: refactor/library-role-first
+          CORE_VERSION: main
         run: |
           set -euo pipefail
           core="${RUNNER_TEMP}/core"
@@ -312,7 +312,7 @@ jobs:
       - name: Scaffold a repository on this collection
         env:
           BASE: ${{ matrix.base }}
-          CORE_VERSION: refactor/library-role-first
+          CORE_VERSION: main
         run: |
           set -euo pipefail
           shopt -s nullglob
