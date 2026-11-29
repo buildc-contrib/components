@@ -5,6 +5,8 @@ description "KDE Plasma desktop base image"
 provides {
     "bootc" witness="/usr/bin/bootc" package="bootc"
     "rechunking"
+    "initramfs-generation" witness="/usr/bin/dracut"
+    "selinux-policy" witness="/usr/sbin/semodule"
     "graphical-session"
     "flatpak" witness="/usr/bin/flatpak"
     "just" witness="/usr/bin/just"
