@@ -1,11 +1,11 @@
 schema-version 1
 
-description "Just recipe runner"
+description "Installs the just command runner"
 
 targets "fedora" "debian" "ubuntu"
 
 provides "just" witness="/usr/bin/just"
 
-collects "justfile.inc" into="/usr/share/just/justfile.apps" priority=500
-
 packages "just"
+
+component "/system/menu/just/runner"

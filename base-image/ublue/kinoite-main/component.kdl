@@ -18,6 +18,9 @@ on "fedora" {
     component "/build-environment/dnf"
 }
 
+component "/flatpak/install"
+component "/system/menu/just/runner"
+
 base "ghcr.io/ublue-os/kinoite-main:{version}" {
     family "fedora"
     bootloader "grub2"
