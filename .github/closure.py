@@ -385,6 +385,26 @@ def pair_collectors(groups, texts):
                     group.append(name)
 
 
+def add_collectors(groups, texts, dirs):
+    """Add to each group the collector of each file that one of its components ships.
+
+    A base that provides a collector's capability keeps the closure from bringing the collector.
+    `buildc check` then refuses the shipped file.
+    """
+    collector = {}
+    for name in sorted(texts):
+        for file in contracts(texts[name])[0]:
+            collector.setdefault(file, name)
+    for group in groups:
+        for name in list(group):
+            if name not in texts:
+                continue
+            shipped = contracts(texts[name])[1] | {file for file in collector if (dirs[name] / file).is_file()}
+            for file in sorted(shipped):
+                if collector[file] not in group:
+                    group.append(collector[file])
+
+
 def features(components):
     """Return the components a collection leg may list."""
     prefixes = option_dirs(components)
@@ -441,10 +461,12 @@ def main(argv):
             print(name)
         return
     first, *rest = split(components, family, wanted)
-    texts = {}
+    texts, dirs = {}, {}
     for name, manifest, _ in manifests_in(roots):
-        if name in components:
-            texts.setdefault(name, manifest.read_text())
+        if name in components and name not in texts:
+            texts[name] = manifest.read_text()
+            dirs[name] = manifest.parent
+    add_collectors([first] + rest, texts, dirs)
     pair_collectors([first] + rest, texts)
     for name in close(components, family, needs, first):
         print(f"0 {name}")
