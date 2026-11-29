@@ -4,6 +4,8 @@ description "Extra Podman container tools"
 
 targets "fedora" "debian" "ubuntu"
 
+requires "podman"
+
 packages "podman-compose" "slirp4netns"
 
 on "fedora" { packages "podman-machine" "podman-tui" }

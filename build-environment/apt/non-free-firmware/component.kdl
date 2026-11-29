@@ -1,6 +1,6 @@
 schema-version 1
 
-description "Debian non-free firmware"
+description "Debian non-free-firmware archive area"
 
 targets "debian"
 
