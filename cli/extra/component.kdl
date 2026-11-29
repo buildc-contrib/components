@@ -4,4 +4,14 @@ description "Extra CLI tools"
 
 targets "fedora" "debian" "ubuntu"
 
-packages "btop"
+packages {
+    "bat"
+    "btop"
+    "direnv"
+    "fd-find"
+    "fzf"
+    "jq"
+    "ncdu"
+    "ripgrep"
+    "zoxide"
+}
