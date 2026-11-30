@@ -1,0 +1,20 @@
+schema-version 1
+
+description "VirtualBox hypervisor from RPM Fusion"
+
+targets "fedora"
+
+permissions {
+    scripts {
+        network #true
+    }
+}
+
+requires "build-environment" "kernel-devel" "graphical-session" "package-manager/dnf5"
+
+// The kernel modules are signed with the MOK from secureboot-key and this layer runs after that component to have the key.
+after "secureboot-key"
+
+provides "virtualbox" witness="/usr/bin/VirtualBox"
+
+secret "mok_privkey"
