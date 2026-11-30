@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from closure import base_needs, close, components_root, features, pair_collectors, read
+from closure import add_collectors, base_needs, close, components_root, features, pair_collectors, read
 
 
 class ComponentsRoot(unittest.TestCase):
@@ -237,6 +237,30 @@ class PairCollectors(unittest.TestCase):
         pair_collectors(groups, texts)
 
         self.assertEqual(groups, [["one", "both"], ["two", "both"]])
+
+
+class AddCollectors(TreeCase):
+    def test_a_shipped_file_brings_its_collector_into_the_group(self):
+        self.write("flatpak", 'collects "flatpaks.list"\n')
+        self.write("app", "schema-version 1\n").with_name("flatpaks.list").write_text("org.example.App\n")
+        self.write("tool", "schema-version 1\n")
+        names = ["flatpak", "app", "tool"]
+        texts = {name: (self.components / name / "component.kdl").read_text() for name in names}
+        dirs = {name: self.components / name for name in names}
+        groups = [["app"], ["tool"]]
+
+        add_collectors(groups, texts, dirs)
+
+        self.assertEqual(groups, [["app", "flatpak"], ["tool"]])
+
+    def test_a_declared_contribution_brings_its_collector_into_the_group(self):
+        texts = {"just": 'collects "justfile.inc"\n', "menu": 'contributes "justfile.inc"\n'}
+        dirs = {name: self.components / name for name in texts}
+        groups = [["menu"]]
+
+        add_collectors(groups, texts, dirs)
+
+        self.assertEqual(groups, [["menu", "just"]])
 
 
 class Features(TreeCase):

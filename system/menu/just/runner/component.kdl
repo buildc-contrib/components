@@ -1,0 +1,9 @@
+schema-version 1
+
+description "Ships the system justfile that collects every component's just recipes"
+
+targets "fedora" "debian" "ubuntu"
+
+requires "just"
+
+collects "justfile.inc" into="/usr/share/just/justfile.apps" priority=500

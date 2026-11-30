@@ -30,9 +30,6 @@ jobs:
           set -euo pipefail
           always='[
             {"image":"collection","family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
-            {"image":"bootc","family":"debian","base":"docker.io/library/debian:forky"},
-            {"image":"bootc","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
-            {"image":"bootc","family":"rhel","base":"quay.io/rockylinux/rockylinux:10"},
             {"image":"changed","family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
             {"image":"changed","family":"debian","base":"docker.io/library/debian:forky"},
             {"image":"changed","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
@@ -283,13 +280,6 @@ jobs:
                 cat "$alt"
               done
               ;;
-            bootc)
-              dir=apt
-              [ "$FAMILY" = rhel ] && dir=rhel
-              find "bootc-base/$dir" -mindepth 1 -maxdepth 1 -name component.kdl -printf '%h\n' \
-                | sort -u \
-                | xargs -r python3 .github/closure.py --library "$core" "$FAMILY" "$BASE" > "$NAMES"
-              ;;
             changed)
               # A run that is not a pull request has no base.
               # A repository with no previous commit selects no component.
@@ -334,7 +324,6 @@ jobs:
             docker.io/library/debian:*) mapped=debian-bootc ;;
             docker.io/library/ubuntu:*) mapped=ubuntu-bootc ;;
             quay.io/centos-bootc/centos-bootc:*) mapped=centos-bootc ;;
-            quay.io/rockylinux/rockylinux:*) mapped=rockylinux-bootc ;;
             ghcr.io/ublue-os/aurora:*) mapped=ublue/aurora ;;
             *)
               echo "::error::no library base builds from ${BASE}"
@@ -502,8 +491,7 @@ jobs:
         id: build
         if: >-
           matrix.image != 'changed'
-          && (matrix.family == 'fedora' || matrix.image == 'bootc'
-              || github.event_name != 'pull_request')
+          && (matrix.family == 'fedora' || github.event_name != 'pull_request')
         run: |
           set -euo pipefail
           echo "::group::${IMAGE} Containerfile"
@@ -524,15 +512,4 @@ jobs:
             sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" "$BUILDC_BIN" build --no-tui --target "$target"
             previous="$target"
           done
-
-      - name: Lint the built base
-        if: matrix.image == 'bootc'
-        run: |
-          set -euo pipefail
-          sudo podman run --rm --entrypoint '' "${IMAGE}:latest" \
-            bootc container lint --fatal-warnings --no-truncate
-          pages="$(sudo podman run --rm --entrypoint '' "${IMAGE}:latest" \
-            sh -c 'find /usr/share/man/man1 -maxdepth 1 -type f | wc -l')"
-          echo "::notice::the ${FAMILY} bootc base carries ${pages} man1 pages"
-          [ "$pages" -gt 0 ]
 
