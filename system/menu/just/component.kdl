@@ -2,9 +2,9 @@ schema-version 1
 
 description "Installs the just command runner"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
-provides "just" witness="/usr/bin/just"
+provides "just" witness="/usr/bin/just" replace=#false
 
 packages "just"
 

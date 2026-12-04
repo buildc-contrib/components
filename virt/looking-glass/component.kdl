@@ -2,7 +2,7 @@ schema-version 1
 
 description "Looking Glass VM display client"
 
-targets "fedora"
+targets "distro/fedora"
 
 permissions {
     scripts {

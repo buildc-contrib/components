@@ -2,13 +2,13 @@ schema-version 1
 
 description "Intel Wi-Fi firmware"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
-on "fedora" { packages "iwlwifi-mvm-firmware" "iwlwifi-mld-firmware" }
+on "distro/fedora" { packages "iwlwifi-mvm-firmware" "iwlwifi-mld-firmware" }
 
-on "debian" {
+on "distro/debian" {
     requires "non-free-firmware"
     packages "firmware-iwlwifi"
 }
 
-on "ubuntu" { packages "linux-firmware-intel-wireless" }
+on "distro/ubuntu" { packages "linux-firmware-intel-wireless" }

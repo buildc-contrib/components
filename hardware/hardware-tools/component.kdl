@@ -2,9 +2,16 @@ schema-version 1
 
 description "Hardware inspection and sensor tools"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 packages "alsa-utils" "dmidecode" "intel-lpmd" "lshw" "pciutils" "powerstat"
 
-on "fedora" { packages "alsa-ucm" "lm_sensors" }
-on "debian" "ubuntu" { packages "alsa-ucm-conf" "lm-sensors" }
+on "distro/fedora" {
+    packages "alsa-ucm" "lm_sensors"
+    files "fedora/files"
+}
+
+on "lineage/debian" {
+    packages "alsa-ucm-conf" "lm-sensors"
+    files "deb/files"
+}

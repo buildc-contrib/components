@@ -2,7 +2,7 @@ schema-version 1
 
 description "Media codecs from the Negativo17 repository"
 
-targets "fedora"
+targets "distro/fedora"
 
 provides "negativo17-fedora-multimedia"
 

@@ -2,10 +2,19 @@ schema-version 1
 
 description "VSCodium code editor"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "build-environment" "graphical-session"
 
-on "fedora" { requires "package-manager/dnf5"; packages "codium" enablerepo="vscodium"; }
+on "distro/fedora" {
+    requires "build-environment/dnf" "package-manager/dnf5"
+    repo-script "fedora/repo.sh"
+    packages "codium" enablerepo="vscodium"
+    script "fedora/component.sh"
+}
 
-on "debian" "ubuntu" { packages "codium" }
+on "lineage/debian" {
+    requires "build-environment/apt"
+    repo-script "deb/repo.sh"
+    packages "codium"
+}

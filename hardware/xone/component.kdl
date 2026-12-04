@@ -2,7 +2,7 @@ schema-version 1
 
 description "Xbox controller driver"
 
-targets "fedora"
+targets "distro/fedora"
 
 permissions {
     scripts {

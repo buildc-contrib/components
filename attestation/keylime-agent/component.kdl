@@ -2,7 +2,7 @@ schema-version 1
 
 description "Keylime attestation agent"
 
-targets "fedora" "rhel"
+targets "lineage/fedora"
 
 packages "keylime-agent-rust"
 

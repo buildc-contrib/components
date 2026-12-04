@@ -2,15 +2,15 @@ schema-version 1
 
 description "YubiKey PAM and smart card support"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "build-environment"
 
 packages "opensc" "pamu2fcfg" "yubikey-manager"
 
-on "fedora" {
+on "distro/fedora" {
     packages "pam-u2f" "pam_yubico" "pcsc-lite" "pcsc-lite-ccid"
 }
-on "debian" "ubuntu" {
+on "lineage/debian" {
     packages "libpam-u2f" "libpam-yubico" "pcscd" "libccid"
 }

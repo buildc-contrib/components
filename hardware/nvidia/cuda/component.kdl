@@ -2,7 +2,7 @@ schema-version 1
 
 description "NVIDIA CUDA toolkit"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "build-environment" "nvidia-driver"
 
@@ -11,19 +11,19 @@ option "version" type="string" {
     default "latest"
 }
 
-on "fedora" {
+on "distro/fedora" {
     fedora-toolkit {
         version "{version}"
     }
 }
 
-on "debian" {
+on "distro/debian" {
     debian-toolkit {
         version "{version}"
     }
 }
 
-on "ubuntu" {
+on "distro/ubuntu" {
     ubuntu-toolkit {
         version "{version}"
     }

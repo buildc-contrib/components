@@ -2,5 +2,12 @@ schema-version 1
 
 description "Hardened DNS resolver policy"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
+on "distro/fedora" {
+    files "fedora/files"
+}
+
+on "lineage/debian" {
+    files "deb/files"
+}

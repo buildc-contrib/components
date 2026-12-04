@@ -163,10 +163,10 @@ jobs:
           core="${RUNNER_TEMP}/core"
           git clone --quiet --depth 1 --branch "$CORE_VERSION" \
             https://github.com/buildc-org/library "$core"
-          (cd "$core" && python3 .github/packages.py "$FAMILY" --helpers) > "$core/helpers.txt"
-          python3 .github/packages.py "$FAMILY" > lists.txt
-          python3 .github/packages.py "$FAMILY" --repos > repos.sh
-          python3 .github/packages.py "$FAMILY" --helpers > helpers.txt
+          (cd "$core" && python3 .github/packages.py "$BASE" --helpers) > "$core/helpers.txt"
+          python3 .github/packages.py --library "$core" "$BASE" > lists.txt
+          python3 .github/packages.py --library "$core" "$BASE" --repos > repos.sh
+          python3 .github/packages.py --library "$core" "$BASE" --helpers > helpers.txt
           echo "::notice::$(wc -l < lists.txt) components declare packages for ${FAMILY}, $(grep -c 'source ' repos.sh || true) of them out of an archive of their own"
           sudo podman run --rm -i -v "${PWD}:/src:ro" -v "${core}:/core:ro" "$BASE" \
             bash -euc '
@@ -272,7 +272,7 @@ jobs:
           case "$IMAGE" in
             collection|ublue)
               mapfile -t all < <(python3 .github/closure.py --features)
-              python3 .github/closure.py --library "$core" --split "$FAMILY" "$BASE" "${all[@]}" \
+              python3 .github/closure.py --library "$core" --split "$BASE" "${all[@]}" \
                 | awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }'
               for alt in "${NAMES}".[0-9]*; do
                 [ -e "$alt" ] || continue
@@ -296,8 +296,8 @@ jobs:
                     dir="$(dirname "$dir")"
                   done
                 done | sort -u \
-                  | xargs python3 .github/closure.py --library "$core" "$FAMILY" "$BASE" \
-                  | xargs python3 .github/closure.py --library "$core" --split "$FAMILY" "$BASE" \
+                  | xargs python3 .github/closure.py --library "$core" "$BASE" \
+                  | xargs python3 .github/closure.py --library "$core" --split "$BASE" \
                   | awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }'
               fi
               ;;
@@ -316,7 +316,7 @@ jobs:
             --owner buildc-org --host github.com --base "$BASE"
           # The scaffold names the base component from the image reference alone.
           # This leg reads the library's base component instead.
-          # That component carries the family and the components the base composes.
+          # That component carries the names that the base provides and the components that the base composes.
           generated="${BASE##*/}"
           generated="${generated%%:*}"
           case "$BASE" in

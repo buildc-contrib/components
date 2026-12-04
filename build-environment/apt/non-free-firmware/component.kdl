@@ -2,6 +2,6 @@ schema-version 1
 
 description "Debian non-free-firmware archive area"
 
-targets "debian"
+targets "distro/debian"
 
 provides "non-free-firmware"

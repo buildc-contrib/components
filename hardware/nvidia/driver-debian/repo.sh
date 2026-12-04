@@ -1,4 +1,4 @@
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
 add_repo_keyring "nvidia-cuda" \
     "https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/" "/" "" \

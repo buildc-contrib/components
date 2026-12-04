@@ -1,4 +1,4 @@
-source /ctx/lib/dkms-helpers.sh
+source /ctx/lib/dkms.helper.sh
 kernel_devel_install "${DKMS_BUILD_DEPS[@]}" cabextract
 
 XONE_DKMS_VERSION="0.0.0+${ASSET_XONE_VERSION:0:12}"

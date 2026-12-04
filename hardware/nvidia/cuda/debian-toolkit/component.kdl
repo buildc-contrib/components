@@ -2,7 +2,7 @@ schema-version 1
 
 description "NVIDIA CUDA toolkit on Debian"
 
-targets "debian"
+targets "distro/debian"
 
 requires "build-environment" "nvidia-driver"
 

@@ -2,7 +2,7 @@ schema-version 1
 
 description "Extra CLI tools"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 packages {
     "bat"

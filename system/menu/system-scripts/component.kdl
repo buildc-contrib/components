@@ -2,6 +2,6 @@ schema-version 1
 
 description "System and network just recipes"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "just"
