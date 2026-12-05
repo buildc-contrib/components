@@ -12,7 +12,7 @@ permissions {
 
 requires "build-environment/dnf" "nvidia-driver" "package-manager/dnf5"
 
-component "/hardware/nvidia/common"
+hardware.nvidia.common
 
 provides "nvidia-cuda" witness="/usr/local/cuda/bin/nvcc"
 

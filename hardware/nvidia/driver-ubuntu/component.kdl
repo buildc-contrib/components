@@ -6,7 +6,7 @@ targets "distro/ubuntu"
 
 requires "build-environment"
 
-component "/hardware/nvidia/common"
+hardware.nvidia.common
 
 provides {
     "nvidia-kmod" witness="/usr/lib/systemd/system/nvidia-nodes.service"

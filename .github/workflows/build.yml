@@ -388,6 +388,36 @@ jobs:
               --base "base-image/${mapped}"
           done
           declare -A keyed=()
+          case "$FAMILY" in
+            fedora|rhel) provider=build-environment/dnf ;;
+            debian|ubuntu) provider=build-environment/apt ;;
+            *) provider= ;;
+          esac
+          add_component() {
+            local image="$1" name="$2" library="$3" said
+            if said="$("$BUILDC_BIN" add component "$name" --library "$library" \
+              --in "$image" --root "$ROOT" --no-tui --dependencies 2>&1)"; then
+              return 0
+            fi
+            case "$said" in
+              *"already lists"*) return 0 ;;
+              *"each provide it"*)
+                if [ -z "$provider" ]; then
+                  printf '%s\n' "$said" >&2
+                  return 1
+                fi
+                if said="$("$BUILDC_BIN" add component "$name" --library "$library" \
+                  --in "$image" --root "$ROOT" --no-tui --dependencies "$provider" 2>&1)"; then
+                  return 0
+                fi
+                case "$said" in
+                  *"already lists"*) return 0 ;;
+                esac
+                ;;
+            esac
+            printf '%s\n' "$said" >&2
+            return 1
+          }
           add_into() {
             local image="$1" name
             while read -r name; do
@@ -399,14 +429,8 @@ jobs:
                 library=buildc
               fi
               # A component the base or `create image` already lists needs no second
-              # reference. `add component` names that case.
-              if ! said="$("$BUILDC_BIN" add component "$name" --library "$library" \
-                --in "$image" --root "$ROOT" --no-tui 2>&1)"; then
-                case "$said" in
-                  *"already lists"*) ;;
-                  *) printf '%s\n' "$said" >&2; exit 1 ;;
-                esac
-              fi
+              # reference. `add_component` names that case.
+              add_component "$image" "$name" "$library" || exit 1
               [ -z "${keyed[$name]:-}" ] || continue
               keyed[$name]=1
               case "$name" in

@@ -9,7 +9,7 @@ option "repo" type="string" {
     default "fedora-free"
 }
 
-component "/media-codecs/{repo}"
+"/media-codecs/{repo}"
 
 permissions {
     scripts {
