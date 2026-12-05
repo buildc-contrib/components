@@ -2,6 +2,6 @@ schema-version 1
 
 description "Bitwarden password manager"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "flatpak" "graphical-session"

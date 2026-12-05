@@ -2,4 +2,4 @@ schema-version 1
 
 description "VFIO GPU passthrough support"
 
-targets "fedora"
+targets "distro/fedora"

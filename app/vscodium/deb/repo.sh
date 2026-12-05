@@ -1,4 +1,4 @@
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
 add_repo "vscodium" \
     "https://download.vscodium.com/debs" "vscodium" "main" \

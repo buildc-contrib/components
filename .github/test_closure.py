@@ -46,8 +46,7 @@ class BaseNeeds(unittest.TestCase):
         if version is not None:
             option = f'option "version" type="string" {{\n    default "{version}"\n}}\n'
         (directory / "component.kdl").write_text(
-            f'schema-version 1\n\n{requires}base "{image}" {{\n'
-            f'    family "fedora"\n}}\n{option}'
+            f'schema-version 1\n\n{requires}base "{image}"\n{option}'
         )
 
     def test_requirements_come_from_the_base_built_from_the_reference(self):
@@ -70,8 +69,7 @@ class BaseNeeds(unittest.TestCase):
             directory = other / "base-image" / "plain"
             directory.mkdir(parents=True)
             (directory / "component.kdl").write_text(
-                'schema-version 1\n\nbase "example.invalid/plain:{version}" {\n'
-                '    family "fedora"\n}\n'
+                'schema-version 1\n\nbase "example.invalid/plain:{version}"\n'
                 'option "version" type="string" {\n    default "1"\n}\n'
             )
 
@@ -134,7 +132,7 @@ class Close(unittest.TestCase):
 
     def test_a_component_the_base_lists_is_never_printed(self):
         needs = ([], [], ["build-environment/dnf"])
-        printed = close(self.COMPONENTS, "fedora", needs, ["editor", "build-environment/dnf"])
+        printed = close(self.COMPONENTS, {"distro/fedora", "lineage/fedora"}, needs, ["editor", "build-environment/dnf"])
 
         self.assertEqual(printed, ["editor"])
 
@@ -144,16 +142,16 @@ class Close(unittest.TestCase):
         components["browser"] = (set(), {"browser"}, {"graphical-session"}, set())
         needs = ({"graphical-session"}, [], [])
 
-        self.assertEqual(close(components, "fedora", needs, ["browser"]), ["browser"])
+        self.assertEqual(close(components, {"distro/fedora", "lineage/fedora"}, needs, ["browser"]), ["browser"])
 
     def test_what_a_component_the_base_lists_requires_is_printed(self):
         needs = ([], [], ["bootc-base/apt"])
-        printed = close(self.COMPONENTS, "debian", needs, [])
+        printed = close(self.COMPONENTS, {"distro/debian", "lineage/debian"}, needs, [])
 
         self.assertEqual(printed, ["container-environment/runtime/podman"])
 
     def test_a_component_a_printed_component_lists_is_never_printed(self):
-        printed = close(self.COMPONENTS, "fedora", ([], [], []), ["suite"])
+        printed = close(self.COMPONENTS, {"distro/fedora", "lineage/fedora"}, ([], [], []), ["suite"])
 
         self.assertEqual(printed, ["suite"])
 
@@ -181,7 +179,7 @@ class Read(TreeCase):
             'component "/media-codecs/{repo}"\n',
         )
 
-        self.assertEqual(read(manifest, "media-codecs", "fedora")[3], {"media-codecs/fedora-free"})
+        self.assertEqual(read(manifest, "media-codecs", {"distro/fedora", "lineage/fedora"})[3], {"media-codecs/fedora-free"})
 
     def test_a_component_path_before_the_option_still_resolves(self):
         manifest = self.write(
@@ -190,7 +188,7 @@ class Read(TreeCase):
             'option "repo" type="string" {\n    default "fedora-free"\n}\n',
         )
 
-        self.assertEqual(read(manifest, "media-codecs", "fedora")[3], {"media-codecs/fedora-free"})
+        self.assertEqual(read(manifest, "media-codecs", {"distro/fedora", "lineage/fedora"})[3], {"media-codecs/fedora-free"})
 
     def test_a_component_path_without_a_default_stays_unresolved(self):
         manifest = self.write(
@@ -199,21 +197,21 @@ class Read(TreeCase):
             'component "/media-codecs/{repo}"\n',
         )
 
-        self.assertEqual(read(manifest, "media-codecs", "fedora")[3], {"media-codecs/{repo}"})
+        self.assertEqual(read(manifest, "media-codecs", {"distro/fedora", "lineage/fedora"})[3], {"media-codecs/{repo}"})
 
 
 class ReadTree(TreeCase):
     def test_a_component_named_remove_is_a_component_path(self):
         manifest = self.write("image", 'schema-version 1\ncomponent "/" {\n    remove\n}\n')
 
-        self.assertEqual(read(manifest, "image", "fedora")[3], {"remove"})
+        self.assertEqual(read(manifest, "image", {"distro/fedora", "lineage/fedora"})[3], {"remove"})
 
     def test_a_nested_component_named_remove_is_a_component_path(self):
         manifest = self.write(
             "image", 'schema-version 1\ncomponent "/" {\n    tools {\n        remove\n    }\n}\n'
         )
 
-        self.assertEqual(read(manifest, "image", "fedora")[3], {"tools", "tools/remove"})
+        self.assertEqual(read(manifest, "image", {"distro/fedora", "lineage/fedora"})[3], {"tools", "tools/remove"})
 
     def test_a_list_value_block_is_not_a_component_path(self):
         manifest = self.write(
@@ -222,7 +220,7 @@ class ReadTree(TreeCase):
             '            "a"\n            remove "b"\n        }\n    }\n}\n',
         )
 
-        self.assertEqual(read(manifest, "image", "fedora")[3], {"flatpak"})
+        self.assertEqual(read(manifest, "image", {"distro/fedora", "lineage/fedora"})[3], {"flatpak"})
 
 
 class PairCollectors(unittest.TestCase):
@@ -265,10 +263,10 @@ class AddCollectors(TreeCase):
 
 class Features(TreeCase):
     def test_a_base_and_an_option_directory_are_not_features(self):
-        self.write("base-image/fedora", 'schema-version 1\n\nbase "example.invalid/fedora:1" {\n    family "fedora"\n}\n')
-        self.write("media-codecs/fedora-free", 'schema-version 1\n\ntargets "fedora"\n')
-        self.write("media-codecs/rpm-fusion", 'schema-version 1\n\ntargets "fedora"\n')
-        self.write("media-codecs/negativo17", 'schema-version 1\n\ntargets "fedora"\n')
+        self.write("base-image/fedora", 'schema-version 1\n\nbase "example.invalid/fedora:1"\n')
+        self.write("media-codecs/fedora-free", 'schema-version 1\n\ntargets "distro/fedora"\n')
+        self.write("media-codecs/rpm-fusion", 'schema-version 1\n\ntargets "distro/fedora"\n')
+        self.write("media-codecs/negativo17", 'schema-version 1\n\ntargets "distro/fedora"\n')
         self.write(
             "media-codecs",
             'schema-version 1\n\noption "repo" type="string" {\n    default "fedora-free"\n}\n'

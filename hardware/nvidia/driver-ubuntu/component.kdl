@@ -2,7 +2,7 @@ schema-version 1
 
 description "NVIDIA driver on Ubuntu"
 
-targets "ubuntu"
+targets "distro/ubuntu"
 
 requires "build-environment"
 

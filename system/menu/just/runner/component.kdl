@@ -2,7 +2,7 @@ schema-version 1
 
 description "Ships the system justfile that collects every component's just recipes"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "just"
 

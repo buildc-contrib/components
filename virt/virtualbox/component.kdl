@@ -2,7 +2,7 @@ schema-version 1
 
 description "VirtualBox hypervisor from RPM Fusion"
 
-targets "fedora"
+targets "distro/fedora"
 
 permissions {
     scripts {

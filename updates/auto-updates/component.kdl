@@ -2,6 +2,6 @@ schema-version 1
 
 description "Automatic image and Flatpak updates"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "build-environment" "signature-policy"

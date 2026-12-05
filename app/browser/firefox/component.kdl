@@ -2,8 +2,8 @@ schema-version 1
 
 description "Firefox web browser"
 
-targets "debian" "ubuntu"
+targets "lineage/debian"
 
-requires "build-environment" "graphical-session"
+requires "build-environment/apt" "graphical-session"
 
 packages "firefox"

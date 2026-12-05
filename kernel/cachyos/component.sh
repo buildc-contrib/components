@@ -1,26 +1,28 @@
-source /ctx/lib/kernel-helpers.sh
+source /ctx/lib/packages.helper.sh
+source /ctx/lib/kernel.helper.sh
 
 mkdir -p /usr/lib/kernel-build
 if [ "$KERNEL" = "stock" ]; then
     echo "KERNEL=stock: keeping the Fedora base kernel, skipping CachyOS packages."
     echo "kernel-core" > /usr/lib/kernel-build/kernel-package
 else
-    dnf5 -y --setopt=tsflags=noscripts install --enablerepo="$COPR_BIESZCZADERS_KERNEL_CACHYOS" \
+    kernel_repo="$(copr_repo_id bieszczaders/kernel-cachyos)"
+    dnf5 -y --setopt=tsflags=noscripts install --enablerepo="$kernel_repo" \
         kernel-cachyos \
         kernel-cachyos-core \
         kernel-cachyos-modules
-    dnf5 -y install --enablerepo="$COPR_BIESZCZADERS_KERNEL_CACHYOS" kernel-cachyos-devel-matched
+    dnf5 -y install --enablerepo="$kernel_repo" kernel-cachyos-devel-matched
 
     echo "kernel-cachyos-core" > /usr/lib/kernel-build/kernel-package
     echo "kernel-cachyos-devel-matched" > /usr/lib/kernel-build/kernel-devel-package
-    echo "$COPR_BIESZCZADERS_KERNEL_CACHYOS" > /usr/lib/kernel-build/kernel-devel-repo
+    echo "$kernel_repo" > /usr/lib/kernel-build/kernel-devel-repo
 
     # cachyos-settings ships the oomd per-slice defaults that systemd-oomd-defaults also ships. The CachyOS settings replace the Fedora package.
     if rpm -q systemd-oomd-defaults > /dev/null; then
         dnf5 -y remove --noautoremove systemd-oomd-defaults
     fi
 
-    dnf5 -y install --allowerasing --enablerepo="$COPR_BIESZCZADERS_KERNEL_CACHYOS_ADDONS" \
+    dnf5 -y install --allowerasing --enablerepo="$(copr_repo_id bieszczaders/kernel-cachyos-addons)" \
         ananicy-cpp \
         cachyos-ananicy-rules \
         cachyos-settings \
@@ -34,7 +36,7 @@ else
 
     dnf5 -y install sbsigntools openssl
 
-    source /ctx/lib/sign-helpers.sh
+    source /ctx/lib/sign.helper.sh
     if mok_signing_available; then
         SIGN_FILE="/usr/src/kernels/${KVER}/scripts/sign-file"
         sign_modules_under "/usr/lib/modules/${KVER}" "$SIGN_FILE"

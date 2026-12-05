@@ -1,4 +1,4 @@
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
 fedora="$(rpm -E %fedora)"
 cuda_repo="cuda-fedora${fedora}-x86_64"

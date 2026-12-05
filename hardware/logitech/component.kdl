@@ -2,7 +2,7 @@ schema-version 1
 
 description "Logitech device management"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
-on "fedora" { packages "solaar-udev" }
-on "debian" "ubuntu" { packages "solaar" }
+on "distro/fedora" { packages "solaar-udev" }
+on "lineage/debian" { packages "solaar" }

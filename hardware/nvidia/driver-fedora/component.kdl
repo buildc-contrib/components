@@ -2,7 +2,7 @@ schema-version 1
 
 description "NVIDIA driver on Fedora"
 
-targets "fedora"
+targets "distro/fedora"
 
 permissions {
     scripts {
@@ -10,14 +10,14 @@ permissions {
     }
 }
 
-requires "build-environment" "kernel-devel" "package-manager/dnf5"
+requires "build-environment/dnf" "kernel-devel" "package-manager/dnf5"
 
 // The kernel modules are signed with the MOK from secureboot-key and this layer runs after that component to have the key.
 after "secureboot-key"
 
 component "/hardware/nvidia/common"
 
-helpers "lib/nvidia-driver.sh"
+helpers "lib/nvidia-driver.helper.sh"
 
 provides {
     "nvidia-kmod" witness="/usr/lib/systemd/system/nvidia-nodes.service"

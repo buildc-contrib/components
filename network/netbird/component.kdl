@@ -2,6 +2,6 @@ schema-version 1
 
 description "NetBird mesh VPN"
 
-targets "fedora"
+targets "distro/fedora"
 
-on "fedora" { packages "netbird" }
+on "distro/fedora" { packages "netbird" }

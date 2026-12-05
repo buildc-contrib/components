@@ -1,4 +1,4 @@
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
 version="$(dnf5 repoquery -q --latest-limit=1 --qf '%{version}\n' VirtualBox-server)"
 if [ -z "$version" ]; then

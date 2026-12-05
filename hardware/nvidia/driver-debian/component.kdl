@@ -2,7 +2,7 @@ schema-version 1
 
 description "NVIDIA driver on Debian"
 
-targets "debian"
+targets "distro/debian"
 
 permissions {
     scripts {
@@ -10,7 +10,7 @@ permissions {
     }
 }
 
-requires "build-environment"
+requires "build-environment/apt"
 
 component "/hardware/nvidia/common"
 

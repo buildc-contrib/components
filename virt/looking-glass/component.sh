@@ -1,5 +1,5 @@
-source /ctx/lib/dkms-helpers.sh
-source /ctx/lib/fetch-helpers.sh
+source /ctx/lib/dkms.helper.sh
+source /ctx/lib/fetch.helper.sh
 kernel_devel_install "${DKMS_BUILD_DEPS[@]}"
 
 fetch_extract "$ASSET_LOOKING_GLASS_URL" "$ASSET_LOOKING_GLASS_SHA256" \

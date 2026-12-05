@@ -2,10 +2,19 @@ schema-version 1
 
 description "Tailscale mesh VPN"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "build-environment"
 
-on "fedora" { requires "package-manager/dnf5"; packages "tailscale" enablerepo="tailscale-stable" }
+on "distro/fedora" {
+    requires "build-environment/dnf" "package-manager/dnf5"
+    repo-script "fedora/repo.sh"
+    packages "tailscale" enablerepo="tailscale-stable"
+    script "fedora/component.sh"
+}
 
-on "debian" "ubuntu" { packages "tailscale" }
+on "lineage/debian" {
+    requires "build-environment/apt"
+    repo-script "deb/repo.sh"
+    packages "tailscale"
+}

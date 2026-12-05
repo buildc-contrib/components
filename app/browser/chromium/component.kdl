@@ -2,7 +2,7 @@ schema-version 1
 
 description "Chromium web browser"
 
-targets "debian"
+targets "distro/debian"
 
 requires "build-environment" "graphical-session"
 

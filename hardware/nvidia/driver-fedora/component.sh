@@ -1,7 +1,7 @@
-source /ctx/lib/family.sh
-source /ctx/lib/kernel-helpers.sh
-source /ctx/lib/sign-helpers.sh
-source /ctx/lib/nvidia-driver.sh
+source /ctx/lib/packages.helper.sh
+source /ctx/lib/kernel.helper.sh
+source /ctx/lib/sign.helper.sh
+source /ctx/lib/nvidia-driver.helper.sh
 source /usr/libexec/kernel-devel-helpers.sh
 
 if [ "$OPT_KERNEL_MODULES" != build ]; then

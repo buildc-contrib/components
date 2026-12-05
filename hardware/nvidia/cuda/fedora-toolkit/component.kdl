@@ -2,7 +2,7 @@ schema-version 1
 
 description "NVIDIA CUDA toolkit on Fedora"
 
-targets "fedora"
+targets "distro/fedora"
 
 permissions {
     scripts {
@@ -10,7 +10,7 @@ permissions {
     }
 }
 
-requires "build-environment" "nvidia-driver" "package-manager/dnf5"
+requires "build-environment/dnf" "nvidia-driver" "package-manager/dnf5"
 
 component "/hardware/nvidia/common"
 

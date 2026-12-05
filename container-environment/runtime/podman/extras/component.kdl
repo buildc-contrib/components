@@ -2,11 +2,11 @@ schema-version 1
 
 description "Extra Podman container tools"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "podman"
 
 packages "podman-compose" "slirp4netns"
 
-on "fedora" { packages "podman-machine" "podman-tui" }
-on "debian" "ubuntu" { packages "passt" }
+on "distro/fedora" { packages "podman-machine" "podman-tui" }
+on "lineage/debian" { packages "passt" }

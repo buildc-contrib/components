@@ -1,52 +1,59 @@
 #!/usr/bin/env python3
-"""Print `<component> <package>...` for every component declaring packages for one family.
+"""Print `<component> <package>...` for every component declaring packages on one base.
 
-The `packages` job dry-runs each line in a container of that family. One line
-per component lets the job name the component whose package does not resolve.
-Run from the library root.
+The `packages` job dry-runs each line in a container of that base. One line per
+component lets the job name the component whose package does not resolve. Run
+from the library root.
 
-    packages.py <family>
-    packages.py <family> --repos
-    packages.py <family> --helpers
+    packages.py [--library <path>] <base>
+    packages.py [--library <path>] <base> --repos
+    packages.py [--library <path>] <base> --helpers
 
-`--repos` prints a shell script that sources every `repo.sh` this family would
-run instead. The job runs it first, because a package from a third-party
+`--repos` prints a shell script that sources every repository script this base
+would run instead. The job runs it first, because a package from a third-party
 archive resolves only after its archive is added. Each repository script runs
 with the asset environment its component declares, which is what `buildc`
 provides inside a layer. A component that declares no packages is listed too. It
 can enable an archive section that other components install from.
 
-`--helpers` prints the `helpers` files this family's components declare. The
-job copies them to `/ctx/lib` before it runs the repository script, because a
-repository script may source one.
+`--helpers` prints the `helpers` files that the components on this base
+declare. The job copies them to `/ctx/lib` before it runs the repository
+script, because a repository script may source one.
 
-Only components that target the family are read, as in the `collection` leg of
-that family.
+A `targets` line and an `on` gate read the names that the base component
+provides, as in the `collection` leg on that base. `--library` reads a second
+component tree, such as the core library, where the base component may sit.
 """
 
 import re
 import shlex
 import sys
+from pathlib import Path
 
-from closure import components_root, nodes
+from closure import base_needs, components_root, nodes
 from pins import pins
 
 QUOTED = re.compile(r'"([^"]*)"')
 
 
-def lists(text, family):
-    """Every package name one manifest installs on one family, in file order.
+def gated_out(parents, names):
+    """Whether an enclosing `on` gate names nothing in `names`."""
+    return any(not set(given) & names for kind, given in parents if kind == "on")
 
-    Packages outside a gate apply to every family the component targets.
-    Packages inside a gate apply only to the families it names. A `packages`
-    node writes its names on its line or as the children of its block.
+
+def lists(text, provided):
+    """Every package name one manifest installs on one base, in file order.
+
+    Packages outside a gate apply on every base the component targets.
+    Packages inside a gate apply only where the base provides a name the gate
+    names. A `packages` node writes its names on its line or as the children
+    of its block.
     """
-    if not targets(text, family):
+    if not targets(text, provided):
         return []
     names = []
     for parents, name, args in nodes(text):
-        gates = [given for kind, given in parents if kind == "on"]
-        if any(family not in gate for gate in gates):
+        if gated_out(parents, provided):
             continue
         if name == "packages" and args:
             names += args
@@ -55,26 +62,22 @@ def lists(text, family):
     return names
 
 
-def targets(text, family):
-    """Whether a manifest builds on `family`. No `targets` is every family."""
+def targets(text, provided):
+    """Whether a `targets` line names one of the `provided` names. A manifest without `targets` builds on every base."""
     lines = re.findall(r'^targets\s(.*)$', text, re.M)
-    return not lines or any(family in QUOTED.findall(line) for line in lines)
+    return not lines or any(set(QUOTED.findall(line)) & provided for line in lines)
 
 
-FAMILY_DIRS = {
-    "debian": ["debian/", "deb/", ""],
-    "ubuntu": ["ubuntu/", "deb/", ""],
-    "fedora": ["fedora/", ""],
-}
+def repos(component, text, provided):
+    """The repository scripts this component runs on this base, in the order buildc runs them.
 
-
-def repo(component, family):
-    """The `repo.sh` this component ships for this family, if it ships one."""
-    for at in FAMILY_DIRS.get(family, [""]):
-        found = component / at / "repo.sh"
-        if found.is_file():
-            return found
-    return None
+    The root `repo.sh` runs first. A `repo-script` node then adds its path where its gates pass.
+    """
+    found = [component / "repo.sh"] if (component / "repo.sh").is_file() else []
+    for parents, name, args in nodes(text):
+        if name == "repo-script" and args and not gated_out(parents, provided):
+            found.append(component / args[0])
+    return found
 
 
 def helper_files(component, text):
@@ -95,28 +98,36 @@ def repo_script(text, repo):
 
 
 def main(argv):
+    argv = list(argv)
+    libraries = []
+    while "--library" in argv:
+        at = argv.index("--library")
+        if at + 1 >= len(argv):
+            sys.exit(__doc__)
+        libraries.append(Path(argv[at + 1]))
+        del argv[at : at + 2]
     if len(argv) not in (2, 3) or (len(argv) == 3 and argv[2] not in ("--repos", "--helpers")):
         sys.exit(__doc__)
-    family, mode = argv[1], argv[2] if len(argv) == 3 else None
+    base, mode = argv[1], argv[2] if len(argv) == 3 else None
     components = components_root()
+    provided = set(base_needs([components] + [components_root(path) for path in libraries], base)[0])
     if mode == "--repos":
         print("set -euo pipefail")
     for manifest in sorted(components.rglob("component.kdl")):
         if any(part.startswith(".") for part in manifest.parts[:-1]):
             continue
         text = manifest.read_text()
-        if not targets(text, family):
+        if not targets(text, provided):
             continue
         if mode == "--repos":
-            found = repo(manifest.parent, family)
-            if found:
+            for found in repos(manifest.parent, text, provided):
                 print(repo_script(text, found))
             continue
         if mode == "--helpers":
             for path in helper_files(manifest.parent, text):
                 print(path)
             continue
-        names = lists(text, family)
+        names = lists(text, provided)
         if names:
             print(manifest.parent.relative_to(components).as_posix(), *names)
 

@@ -2,7 +2,7 @@ schema-version 1
 
 description "Docker Buildx builder"
 
-targets "fedora"
+targets "distro/fedora"
 
 provides "buildx" witness="/usr/libexec/docker/cli-plugins/docker-buildx" package="docker-buildx"
 provides "container-builder"

@@ -1,4 +1,4 @@
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
 . /etc/os-release
 add_repo "tailscale" \

@@ -2,6 +2,6 @@ schema-version 1
 
 description "Incus container manager"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 packages "incus" "incus-agent" "lxc" "systemd-container"
