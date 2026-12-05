@@ -150,6 +150,7 @@ def kdl(text):
 
 def tree_of(manifest, name):
     """Return the components folder that holds the manifest of `name`."""
+    # The manifest sits one folder below the components folder for each path segment because the collection holds directory components.
     root = manifest.parent
     for _ in (part for part in name.split("/") if part):
         root = root.parent
@@ -365,6 +366,7 @@ def option_dirs(components):
         for node in nodes:
             name = node["name"]
             if "{" in name:
+                # The dot before an option segment separates the path segments. The prefix drops it.
                 prefix = name.split("{", 1)[0].rstrip(".").lstrip("/")
                 if prefix:
                     out.add(prefix)
