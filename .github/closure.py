@@ -136,12 +136,7 @@ def kdl(text):
         elif token.startswith('"'):
             value = token[1:-1]
             if current is None:
-                path = any(char in value for char in "/.{") or value in (".", "..")
-                current = {
-                    "name": value if path else "",
-                    "args": [] if path else [value],
-                    "children": [],
-                }
+                current = {"name": value, "args": [], "children": [], "quoted": True}
             else:
                 current["args"].append(value)
         elif current is None:
@@ -200,10 +195,15 @@ def tree_paths(text, at, provided, options, tree):
             for child in node["children"]
         )
 
+    def entry(child):
+        return (
+            child.get("quoted") and not any(char in child["name"] for char in "/.{")
+        ) or (child["name"] == "remove" and child["args"])
+
     def walk(node, current, rooted):
         name = node["name"]
         if name == "on":
-            gate = set(node["args"])
+            gate = {arg for arg in node["args"] if "=" not in arg}
             if provided and gate and not gate & provided:
                 return
             for child in node["children"]:
@@ -217,12 +217,9 @@ def tree_paths(text, at, provided, options, tree):
             for child in node["children"]:
                 walk(child, here, True)
             return
-        if name in MANIFEST or node["args"]:
+        if name in MANIFEST or any("=" not in arg for arg in node["args"]):
             return
-        if node["children"] and all(
-            child["name"] == "" or (child["name"] == "remove" and child["args"])
-            for child in node["children"]
-        ):
+        if node["children"] and all(entry(child) for child in node["children"]):
             return
         path = value(name).replace(".", "/")
         local = f"{current}/{path}".strip("/")
