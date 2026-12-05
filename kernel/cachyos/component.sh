@@ -22,11 +22,13 @@ else
         dnf5 -y remove --noautoremove systemd-oomd-defaults
     fi
 
+    # scx-scheds 1.1.5 ships /usr/bin/scxtui, and scx-tools ships the same file.
+    # dnf refuses that pair. This hold keeps 1.1.4 until one package drops the file.
     dnf5 -y install --allowerasing --enablerepo="$(copr_repo_id bieszczaders/kernel-cachyos-addons)" \
         ananicy-cpp \
         cachyos-ananicy-rules \
         cachyos-settings \
-        scx-scheds \
+        scx-scheds-1.1.4 \
         scx-tools \
         bore-sysctl
 
