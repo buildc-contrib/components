@@ -6,7 +6,7 @@ targets "distro/debian"
 
 requires "build-environment" "nvidia-driver"
 
-component "/hardware/nvidia/common"
+hardware.nvidia.common
 
 provides "nvidia-cuda" witness="/usr/local/cuda/bin/nvcc"
 
