@@ -15,7 +15,7 @@ requires "build-environment/dnf" "kernel-devel" "package-manager/dnf5"
 // The kernel modules are signed with the MOK from secureboot-key and this layer runs after that component to have the key.
 after "secureboot-key"
 
-component "/hardware/nvidia/common"
+hardware.nvidia.common
 
 helpers "lib/nvidia-driver.helper.sh"
 
