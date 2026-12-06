@@ -12,7 +12,7 @@ permissions {
 
 requires "build-environment/apt" "nvidia-driver"
 
-component "/hardware/nvidia/common"
+hardware.nvidia.common
 
 provides "nvidia-cuda" witness="/usr/local/cuda/bin/nvcc"
 

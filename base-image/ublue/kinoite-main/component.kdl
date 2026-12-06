@@ -17,10 +17,10 @@ provides {
     "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5" version="5.4.7.0"
 }
 
-component "/build-environment/dnf"
+build-environment.dnf
 
-component "/flatpak/install"
-component "/system/menu/just/runner"
+flatpak.install
+system.menu.just.runner
 
 base "ghcr.io/ublue-os/kinoite-main:{version}" {
     filesystem "xfs"

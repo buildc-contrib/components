@@ -83,7 +83,7 @@ class BaseNeeds(unittest.TestCase):
             "base-image/seeded",
             "example.invalid/seeded:1",
             requires='requires "bootc-base"\nrequires {\n    "network"\n}\n'
-            'component "/" {\n    os-release { edition "server" }\n}\n',
+            'os-release { edition "server" }\n',
         )
 
         self.assertEqual(
@@ -176,7 +176,7 @@ class Read(TreeCase):
         manifest = self.write(
             "media-codecs",
             'schema-version 1\n\noption "repo" type="string" {\n    default "fedora-free"\n}\n'
-            'component "/media-codecs/{repo}"\n',
+            '"/media-codecs/{repo}"\n',
         )
 
         self.assertEqual(read(manifest, "media-codecs", {"distro/fedora", "lineage/fedora"})[3], {"media-codecs/fedora-free"})
@@ -184,7 +184,7 @@ class Read(TreeCase):
     def test_a_component_path_before_the_option_still_resolves(self):
         manifest = self.write(
             "media-codecs",
-            'schema-version 1\n\ncomponent "/media-codecs/{repo}"\n\n'
+            'schema-version 1\n\n"/media-codecs/{repo}"\n\n'
             'option "repo" type="string" {\n    default "fedora-free"\n}\n',
         )
 
@@ -194,21 +194,31 @@ class Read(TreeCase):
         manifest = self.write(
             "media-codecs",
             'schema-version 1\n\noption "repo" type="string" {\n    description "x"\n}\n'
-            'component "/media-codecs/{repo}"\n',
+            '"/media-codecs/{repo}"\n',
         )
 
         self.assertEqual(read(manifest, "media-codecs", {"distro/fedora", "lineage/fedora"})[3], {"media-codecs/{repo}"})
 
 
 class ReadTree(TreeCase):
+    def test_a_dotted_node_with_a_property_is_a_component_path(self):
+        manifest = self.write("image", 'schema-version 1\nflatpak.install library="buildc"\n')
+
+        self.assertEqual(read(manifest, "image", "fedora")[3], {"flatpak/install"})
+
+    def test_a_quoted_simple_name_is_a_component_path(self):
+        manifest = self.write("image", 'schema-version 1\n"os-release"\n')
+
+        self.assertEqual(read(manifest, "image", "fedora")[3], {"os-release"})
+
     def test_a_component_named_remove_is_a_component_path(self):
-        manifest = self.write("image", 'schema-version 1\ncomponent "/" {\n    remove\n}\n')
+        manifest = self.write("image", 'schema-version 1\nremove\n')
 
         self.assertEqual(read(manifest, "image", {"distro/fedora", "lineage/fedora"})[3], {"remove"})
 
     def test_a_nested_component_named_remove_is_a_component_path(self):
         manifest = self.write(
-            "image", 'schema-version 1\ncomponent "/" {\n    tools {\n        remove\n    }\n}\n'
+            "image", 'schema-version 1\n"/tools" {\n    remove\n}\n'
         )
 
         self.assertEqual(read(manifest, "image", {"distro/fedora", "lineage/fedora"})[3], {"tools", "tools/remove"})
@@ -216,8 +226,8 @@ class ReadTree(TreeCase):
     def test_a_list_value_block_is_not_a_component_path(self):
         manifest = self.write(
             "image",
-            'schema-version 1\ncomponent "/" {\n    flatpak {\n        flatpaks {\n'
-            '            "a"\n            remove "b"\n        }\n    }\n}\n',
+            'schema-version 1\nflatpak {\n    flatpaks {\n'
+            '        "a"\n        remove "b"\n    }\n}\n',
         )
 
         self.assertEqual(read(manifest, "image", {"distro/fedora", "lineage/fedora"})[3], {"flatpak"})
@@ -270,7 +280,7 @@ class Features(TreeCase):
         self.write(
             "media-codecs",
             'schema-version 1\n\noption "repo" type="string" {\n    default "fedora-free"\n}\n'
-            'component "/media-codecs/{repo}"\n',
+            '"/media-codecs/{repo}"\n',
         )
         self.write("build-environment/dnf", 'schema-version 1\n')
 

@@ -388,6 +388,57 @@ jobs:
               --base "base-image/${mapped}"
           done
           declare -A keyed=()
+          case "$FAMILY" in
+            fedora|rhel) provider=build-environment/dnf ;;
+            debian|ubuntu) provider=build-environment/apt ;;
+            *) provider= ;;
+          esac
+          try_add() {
+            local image="$1" name="$2" library="$3"
+            shift 3
+            "$BUILDC_BIN" add component "$name" --library "$library" \
+              --in "$image" --root "$ROOT" --no-tui "$@" 2>&1
+          }
+          add_component() {
+            local image="$1" name="$2" library="$3" said
+            if said="$(try_add "$image" "$name" "$library" --dependencies)"; then
+              return 0
+            fi
+            case "$said" in
+              *"already lists"*) return 0 ;;
+              *"each provide it"*) ;;
+              *)
+                printf '%s\n' "$said" >&2
+                return 1
+                ;;
+            esac
+            # The first call fetches the library that holds the base's imports.
+            # The image holds the imported providers only after that fetch.
+            # The second call reads the requirement again.
+            if said="$(try_add "$image" "$name" "$library" --dependencies)"; then
+              return 0
+            fi
+            case "$said" in
+              *"already lists"*) return 0 ;;
+              *"each provide it"*) ;;
+              *)
+                printf '%s\n' "$said" >&2
+                return 1
+                ;;
+            esac
+            if [ -z "$provider" ]; then
+              printf '%s\n' "$said" >&2
+              return 1
+            fi
+            if said="$(try_add "$image" "$name" "$library" --dependencies "$provider")"; then
+              return 0
+            fi
+            case "$said" in
+              *"already lists"*) return 0 ;;
+            esac
+            printf '%s\n' "$said" >&2
+            return 1
+          }
           add_into() {
             local image="$1" name
             while read -r name; do
@@ -399,14 +450,8 @@ jobs:
                 library=buildc
               fi
               # A component the base or `create image` already lists needs no second
-              # reference. `add component` names that case.
-              if ! said="$("$BUILDC_BIN" add component "$name" --library "$library" \
-                --in "$image" --root "$ROOT" --no-tui 2>&1)"; then
-                case "$said" in
-                  *"already lists"*) ;;
-                  *) printf '%s\n' "$said" >&2; exit 1 ;;
-                esac
-              fi
+              # reference. `add_component` names that case.
+              add_component "$image" "$name" "$library" || exit 1
               [ -z "${keyed[$name]:-}" ] || continue
               keyed[$name]=1
               case "$name" in

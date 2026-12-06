@@ -8,4 +8,4 @@ provides "just" witness="/usr/bin/just" replace=#false
 
 packages "just"
 
-component "/system/menu/just/runner"
+runner
