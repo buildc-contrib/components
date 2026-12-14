@@ -52,8 +52,8 @@ VERSION = re.compile(r'^option\s+"version"[^{]*\{[^}]*?^\s*default\s+"([^"]*)"',
 
 
 def components_root(root=Path(".")):
-    """Return the components folder that `root/repo.kdl` names."""
-    repo = root / "repo.kdl"
+    """Return the components folder that `root/buildc.kdl` names."""
+    repo = root / "buildc.kdl"
     if not repo.is_file():
         return root
     for parents, name, args in nodes(repo.read_text()):
