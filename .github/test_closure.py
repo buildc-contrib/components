@@ -9,13 +9,13 @@ class ComponentsRoot(unittest.TestCase):
     def test_a_bare_components_node_names_the_root(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "repo.kdl").write_text("schema-version 1\nlibrary { components }\n")
+            (root / "buildc.kdl").write_text("schema-version 1\nlibrary { components }\n")
             self.assertEqual(components_root(root), root)
 
     def test_an_explicit_components_node_names_its_folder(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "repo.kdl").write_text(
+            (root / "buildc.kdl").write_text(
                 'schema-version 1\nlibrary { components "src" }\n'
             )
             self.assertEqual(components_root(root), root / "src")
@@ -23,7 +23,7 @@ class ComponentsRoot(unittest.TestCase):
     def test_a_repo_without_a_library_node_keeps_the_components_folder(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            (root / "repo.kdl").write_text("schema-version 1\n")
+            (root / "buildc.kdl").write_text("schema-version 1\n")
             self.assertEqual(components_root(root), root / "components")
 
     def test_a_folder_of_components_is_its_own_root(self):

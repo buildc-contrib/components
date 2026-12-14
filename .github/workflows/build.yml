@@ -344,7 +344,7 @@ jobs:
           # The leg builds the tree under review and reads the core library as a remote.
           mkdir -p "$ROOT/library"
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$ROOT/library"
-          python3 - "$ROOT/repo.kdl" <<'PYTHON'
+          python3 - "$ROOT/buildc.kdl" <<'PYTHON'
           import os
           import sys
           from pathlib import Path
@@ -380,7 +380,7 @@ jobs:
           path.write_text(text[:start] + block + text[end:])
           PYTHON
           # The generated repo uses a strict network policy so the build fails on an undeclared fetch.
-          printf 'security-policy {\n    network "strict"\n}\n' >> "${ROOT}/repo.kdl"
+          printf 'security-policy {\n    network "strict"\n}\n' >> "${ROOT}/buildc.kdl"
           alts=("${NAMES}".[0-9]*)
           for alt in "${alts[@]}"; do
             target="${IMAGE}-${alt##*.}"
