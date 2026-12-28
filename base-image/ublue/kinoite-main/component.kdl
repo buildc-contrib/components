@@ -6,7 +6,7 @@ provides {
     "rpm"
     "distro/fedora"
     "lineage/fedora"
-    "bootc" witness="/usr/bin/bootc" package="bootc"
+    "bootc" witness="/usr/bin/bootc" package="bootc" version="1.17.1"
     "rechunking"
     "initramfs-generation" witness="/usr/bin/dracut"
     "selinux-policy" witness="/usr/sbin/semodule"
@@ -14,7 +14,7 @@ provides {
     "flatpak" witness="/usr/bin/flatpak"
     "just" witness="/usr/bin/just"
     "plasma-desktop" witness="/usr/bin/plasmashell"
-    "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5" version="5.4.7.0"
+    "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5"
 }
 
 build-environment.dnf
