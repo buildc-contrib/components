@@ -201,10 +201,11 @@ class Read(TreeCase):
 
 
 class ReadTree(TreeCase):
-    def test_a_dotted_node_with_a_property_is_a_component_path(self):
-        manifest = self.write("image", 'schema-version 1\nflatpak.install library="buildc"\n')
+    def test_a_dotted_node_lists_the_paths_that_nested_nodes_list(self):
+        for text in ('flatpak.install library="buildc"\n', 'flatpak library="buildc" {\n    install\n}\n'):
+            manifest = self.write("image", f"schema-version 1\n{text}")
 
-        self.assertEqual(read(manifest, "image", "fedora")[3], {"flatpak/install"})
+            self.assertEqual(read(manifest, "image", "fedora")[3], {"flatpak", "flatpak/install"})
 
     def test_a_quoted_simple_name_is_a_component_path(self):
         manifest = self.write("image", 'schema-version 1\n"os-release"\n')
