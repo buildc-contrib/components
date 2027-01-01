@@ -33,13 +33,13 @@ on every path.
    `provides` and `requires` name the capabilities the component offers and
    needs. Two components can provide one capability. Add `role="fallback"` to
    a default that steps aside for the other component. Add `role="exclusive"`
-   if an image must not hold two providers. On a pull
-   request, CI lists every changed component, with what it requires, on
-   Fedora, Debian and Ubuntu. The few components that the `SKIP` list in
-   `build.yml` names cannot build in isolation, so a maintainer checks them
-   by hand. It resolves every declared package name on
+   if an image must not hold two providers. On a pull request, CI lists every
+   changed component, with what it requires and what depends on it, on Fedora,
+   Debian, Ubuntu and CentOS. It resolves every declared package name on
    Debian and Ubuntu, and it runs the `test_*.py` beside each component it
    lists with `python3 -m unittest discover -s <component directory>`.
+   If your component needs a newer buildc, then put that release in
+   `.github/buildc-version` in the same pull request.
 5. **A SCAP claim carries its evidence.** A component that declares `satisfies`
    sits under `compliance/` and targets `lineage/fedora`. On a pull request, CI refuses
    a claim in a component the hardening leg does not list. On every push to
