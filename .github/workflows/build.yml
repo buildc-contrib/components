@@ -548,7 +548,8 @@ jobs:
           echo "::group::${IMAGE} Containerfile"
           cat "${ROOT}/generated/${IMAGE}/Containerfile"
           echo "::endgroup::"
-          cd "$ROOT" && sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" \
+          # Some runners take many seconds to commit each layer and the leg never reuses one.
+          cd "$ROOT" && sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" BUILDAH_LAYERS=false \
             "$BUILDC_BIN" build --no-tui
           shopt -s nullglob
           previous="$IMAGE"
@@ -560,7 +561,8 @@ jobs:
             echo "::group::${target} Containerfile"
             cat "${ROOT}/generated/${target}/Containerfile"
             echo "::endgroup::"
-            sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" "$BUILDC_BIN" build --no-tui --target "$target"
+            sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" BUILDAH_LAYERS=false \
+              "$BUILDC_BIN" build --no-tui --target "$target"
             previous="$target"
           done
 
