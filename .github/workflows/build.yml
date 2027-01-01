@@ -333,9 +333,16 @@ jobs:
           # A nested base path is a quoted KDL node name.
           mapped_node="$mapped"
           case "$mapped" in */*) mapped_node="\"${mapped}\"" ;; esac
-          sed -i "s|^    ${generated} signed=#false {|    ${mapped_node} signed=#false {|" \
+          entry="    ${mapped_node} library=\"core\" signed=#false {"
+          if [ -f "base-image/${mapped}/component.kdl" ]; then
+            entry="    ${mapped_node} signed=#false {"
+          fi
+          sed -i -E "s,^    ${generated}( library=\"buildc\")? signed=#false \{,${entry}," \
             "$ROOT/${IMAGE}.kdl"
-          if [ "$(grep -cx "    ${mapped_node} signed=#false {" "$ROOT/${IMAGE}.kdl" || true)" != 1 ]; then
+          # `create repo` names the core library `buildc`.
+          # The scaffold gives that name to the checkout.
+          sed -i 's| library="buildc"| library="core"|' "$ROOT/${IMAGE}.kdl"
+          if [ "$(grep -cxF "$entry" "$ROOT/${IMAGE}.kdl" || true)" != 1 ]; then
             echo "::error::${IMAGE}.kdl does not list base-image/${mapped}"
             exit 1
           fi
