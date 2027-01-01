@@ -7,19 +7,10 @@
     ":gitSignOff",
   ],
 
-  // Renovate updates the workflow actions and the buildc version here. The `renovate`
+  // Renovate updates the workflow actions here. The `renovate`
   // annotations on component pins serve a repository that lists the
   // component.
-  "enabledManagers": ["github-actions", "custom.regex"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/buildc-version$/"],
-      "matchStrings": ["^(?<currentValue>v\\S+)"],
-      "depNameTemplate": "buildc-org/buildc",
-      "datasourceTemplate": "github-releases",
-    },
-  ],
+  "enabledManagers": ["github-actions"],
   // The pull request title check requires a typed subject, and Renovate
   // otherwise guesses the commit style from the history.
   "semanticCommits": "enabled",
