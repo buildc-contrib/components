@@ -4,8 +4,6 @@ description "Tailscale mesh VPN"
 
 targets "distro/fedora" "lineage/debian"
 
-requires "build-environment"
-
 on "distro/fedora" {
     requires "build-environment/dnf" "package-manager/dnf5"
     repo-script "fedora/repo.sh"
