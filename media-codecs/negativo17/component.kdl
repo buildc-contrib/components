@@ -5,6 +5,7 @@ description "Media codecs from the Negativo17 repository"
 targets "distro/fedora"
 
 provides "negativo17-fedora-multimedia"
+provides "media-codec-source" role="exclusive"
 
 requires "build-environment" "package-manager/dnf5"
 

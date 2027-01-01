@@ -4,6 +4,8 @@ description "Free media codecs from Fedora"
 
 targets "distro/fedora"
 
+provides "media-codec-source" role="fallback"
+
 requires "build-environment"
 
 packages "ffmpeg-free"

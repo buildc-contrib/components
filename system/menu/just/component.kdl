@@ -4,7 +4,7 @@ description "Installs the just command runner"
 
 targets "distro/fedora" "lineage/debian"
 
-provides "just" witness="/usr/bin/just" replace=#false
+provides "just" witness="/usr/bin/just" role="fallback"
 
 packages "just"
 
