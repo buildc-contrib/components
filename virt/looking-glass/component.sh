@@ -19,6 +19,11 @@ LOOKING_GLASS_BUILD_DEPS=(
     pipewire-devel libsamplerate-devel pulseaudio-libs-devel
 )
 dnf5 install -y "${LOOKING_GLASS_BUILD_DEPS[@]}"
+# Nettle 4 removed the length argument of sha1_digest. The pinned Looking Glass source still passes it.
+if pkg-config --atleast-version=4 nettle; then
+    sed -i 's/sha1_digest(&ctx, SHA1_HASH_LEN, hash)/sha1_digest(\&ctx, hash)/' \
+        /tmp/looking-glass/repos/PureSpice/src/rsa.c
+fi
 cmake -S /tmp/looking-glass/client -B /tmp/looking-glass-build \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
