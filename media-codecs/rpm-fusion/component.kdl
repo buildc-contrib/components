@@ -5,6 +5,7 @@ description "Media codecs from RPM Fusion"
 targets "distro/fedora"
 
 provides "rpm-fusion"
+provides "media-codec-source" role="exclusive"
 
 requires "build-environment" "package-manager/dnf5"
 

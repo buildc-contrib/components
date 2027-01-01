@@ -31,7 +31,9 @@ on every path.
    `lineage/<name>` for the root of its os-release `ID_LIKE` chain and
    `package-manager/<tool>`. `targets` and an `on` gate name these.
    `provides` and `requires` name the capabilities the component offers and
-   needs. On a pull
+   needs. Two components can provide one capability. Add `role="fallback"` to
+   a default that steps aside for the other component. Add `role="exclusive"`
+   if an image must not hold two providers. On a pull
    request, CI lists every changed component, with what it requires, on
    Fedora, Debian and Ubuntu. The few components that the `SKIP` list in
    `build.yml` names cannot build in isolation, so a maintainer checks them

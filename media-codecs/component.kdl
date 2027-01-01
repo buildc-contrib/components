@@ -4,12 +4,7 @@ description "Media codecs from a selected source"
 
 targets "distro/fedora"
 
-option "repo" type="string" {
-    description "The source that provides the codecs"
-    default "fedora-free"
-}
-
-"/media-codecs/{repo}"
+fedora-free
 
 permissions {
     scripts {
@@ -17,7 +12,7 @@ permissions {
     }
 }
 
-requires "build-environment" "package-manager/dnf5"
+requires "build-environment" "package-manager/dnf5" "media-codec-source"
 
 on "distro/fedora" {
     packages {
