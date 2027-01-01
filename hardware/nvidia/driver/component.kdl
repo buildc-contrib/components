@@ -15,11 +15,11 @@ option "kernel-modules" type="string" {
 }
 
 on "distro/fedora" {
-    driver-fedora {
+    fedora {
         version "{version}"
         kernel-modules "{kernel-modules}"
     }
 }
 
-on "distro/debian" { driver-debian }
-on "distro/ubuntu" { driver-ubuntu }
+on "distro/debian" { debian }
+on "distro/ubuntu" { ubuntu }
