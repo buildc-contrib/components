@@ -4,7 +4,7 @@ description "VSCodium code editor"
 
 targets "distro/fedora" "lineage/debian"
 
-requires "build-environment" "graphical-session"
+requires "graphical-session"
 
 on "distro/fedora" {
     requires "build-environment/dnf" "package-manager/dnf5"

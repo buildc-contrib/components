@@ -330,9 +330,8 @@ jobs:
               exit 1
               ;;
           esac
-          # A nested base path is a quoted KDL node name.
-          mapped_node="$mapped"
-          case "$mapped" in */*) mapped_node="\"${mapped}\"" ;; esac
+          # A dotted node name lists a nested base path.
+          mapped_node="${mapped//\//.}"
           entry="    ${mapped_node} library=\"core\" signed=#false {"
           if [ -f "base-image/${mapped}/component.kdl" ]; then
             entry="    ${mapped_node} signed=#false {"
