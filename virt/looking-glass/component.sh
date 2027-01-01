@@ -1,13 +1,5 @@
 source /ctx/lib/dkms.helper.sh
 source /ctx/lib/fetch.helper.sh
-kernel_devel_install "${DKMS_BUILD_DEPS[@]}"
-
-fetch_extract "$ASSET_LOOKING_GLASS_URL" "$ASSET_LOOKING_GLASS_SHA256" \
-    /tmp/looking-glass --strip-components=1
-
-KVMFR_VERSION="$(dkms_conf_version /tmp/looking-glass/module)"
-
-dkms_build_module kvmfr "$KVMFR_VERSION" /tmp/looking-glass/module
 
 LOOKING_GLASS_BUILD_DEPS=(
     cmake gcc-c++ binutils-devel
@@ -18,7 +10,15 @@ LOOKING_GLASS_BUILD_DEPS=(
     libxkbcommon-devel wayland-devel wayland-protocols-devel
     pipewire-devel libsamplerate-devel pulseaudio-libs-devel
 )
-dnf5 install -y "${LOOKING_GLASS_BUILD_DEPS[@]}"
+kernel_devel_install "${DKMS_BUILD_DEPS[@]}" "${LOOKING_GLASS_BUILD_DEPS[@]}"
+
+fetch_extract "$ASSET_LOOKING_GLASS_URL" "$ASSET_LOOKING_GLASS_SHA256" \
+    /tmp/looking-glass --strip-components=1
+
+KVMFR_VERSION="$(dkms_conf_version /tmp/looking-glass/module)"
+
+dkms_build_module kvmfr "$KVMFR_VERSION" /tmp/looking-glass/module
+
 # Nettle 4 removed the length argument of sha1_digest. The pinned Looking Glass source still passes it.
 if pkg-config --atleast-version=4 nettle; then
     sed -i 's/sha1_digest(&ctx, SHA1_HASH_LEN, hash)/sha1_digest(\&ctx, hash)/' \
@@ -33,7 +33,5 @@ cmake -S /tmp/looking-glass/client -B /tmp/looking-glass-build \
 cmake --build /tmp/looking-glass-build -j "$(nproc)"
 cmake --install /tmp/looking-glass-build
 rm -rf /tmp/looking-glass-build
-dnf5 remove -y --noautoremove "${LOOKING_GLASS_BUILD_DEPS[@]}"
-
-kernel_devel_remove "${DKMS_BUILD_DEPS_REMOVE[@]}"
+kernel_devel_remove "${DKMS_BUILD_DEPS_REMOVE[@]}" "${LOOKING_GLASS_BUILD_DEPS[@]}"
 rm -rf /tmp/looking-glass
