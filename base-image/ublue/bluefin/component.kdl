@@ -17,9 +17,9 @@ provides {
     "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5" version="5.4.6.0"
 }
 
-build-environment.dnf
+build-environment.dnf library="https://github.com/buildc-org/library"
 
-flatpak.install
+flatpak.install library="https://github.com/buildc-org/library"
 system.menu.just.runner
 
 base "ghcr.io/ublue-os/bluefin:{version}" {
