@@ -59,6 +59,10 @@ on every path.
    its own author. A merge commit is exempt, because GitHub's "Update branch"
    writes one without a sign-off, so resolve a conflict in a signed commit of
    its own.
+8. **It sits below another component only if it needs that component.** An
+   image that lists `system/menu/just/runner` also builds `system/menu/just`. Put two
+   components that work without each other side by side in a folder, such as
+   `hardware/nvidia/driver` and `hardware/nvidia/cuda`.
 
 ## Shell rules
 
