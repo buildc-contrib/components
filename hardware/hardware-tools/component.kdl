@@ -8,10 +8,8 @@ packages "alsa-utils" "dmidecode" "intel-lpmd" "lshw" "pciutils" "powerstat"
 
 on "distro/fedora" {
     packages "alsa-ucm" "lm_sensors"
-    files "fedora/files"
 }
 
 on "lineage/debian" {
     packages "alsa-ucm-conf" "lm-sensors"
-    files "deb/files"
 }
